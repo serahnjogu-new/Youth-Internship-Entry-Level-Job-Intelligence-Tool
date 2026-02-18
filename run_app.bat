@@ -1,34 +1,55 @@
 @echo off
-TITLE Internship Scraper Launcher
+TITLE Internship Scraper Launcher (DIRECT PATH MODE)
+cd /d "%~dp0"
 CLS
 
 ECHO ==========================================
 ECHO      Internship Scraper Tool Launcher
+ECHO      *** DIRECT PATH MODE ***
 ECHO ==========================================
 ECHO.
 
-:: Check for Node.js
-WHERE node >nul 2>nul
-IF %ERRORLEVEL% NEQ 0 (
-    ECHO [ERROR] Node.js is STILL NOT DETECTED.
+:: 0. Clean up old processes (Fix "Address already in use" error)
+ECHO [0/4] Cleaning up old background processes...
+taskkill /F /IM node.exe /T >nul 2>&1
+ECHO Old processes stopped.
+
+:: 1. Define Hardcoded Paths
+SET "NODE_EXE=C:\Program Files\nodejs\node.exe"
+SET "NPM_CMD=C:\Program Files\nodejs\npm.cmd"
+
+:: 2. Verify Node Exists
+IF EXIST "%NODE_EXE%" (
+    ECHO [OK] Found Node.js at: "%NODE_EXE%"
+) ELSE (
+    ECHO [ERROR] Could not find Node.js at: "%NODE_EXE%"
     ECHO.
-    ECHO 1. Did you install Node.js? (https://nodejs.org/)
-    ECHO 2. Did you restart your computer/terminal after installing?
-    ECHO.
-    ECHO Please restart your computer and try again.
+    ECHO Please install Node.js from https://nodejs.org/
     PAUSE
     EXIT /B
 )
 
-ECHO [OK] Node.js found.
+:: 3. Verify NPM Exists
+IF EXIST "%NPM_CMD%" (
+    ECHO [OK] Found NPM at: "%NPM_CMD%"
+) ELSE (
+    ECHO [ERROR] Could not find NPM at: "%NPM_CMD%"
+    PAUSE
+    EXIT /B
+)
 ECHO.
 
 :: Server Setup
 ECHO [1/4] Setting up Backend...
-CD server
+CD server || (
+    ECHO [ERROR] Could not find 'server' directory.
+    PAUSE
+    EXIT /B
+)
+
 IF NOT EXIST "node_modules" (
-    ECHO Installing backend dependencies (this may take a minute)...
-    call npm install
+    ECHO Installing backend dependencies...
+    call "%NPM_CMD%" install
     IF %ERRORLEVEL% NEQ 0 (
         ECHO [ERROR] Failed to install backend dependencies.
         PAUSE
@@ -40,16 +61,22 @@ IF NOT EXIST "node_modules" (
 
 :: Start Server in background
 ECHO [2/4] Starting Backend Server...
-:: We use start /B to run in background of this window or start "Title" for new window
-start "Internship Scraper Backend" cmd /k "node index.js || PAUSE"
+:: Note: The empty quotes "" after /k are to handle the quoting of the command properly if needed, but usually redundant. 
+:: We use simple nesting here.
+start "Internship Scraper Backend" cmd /k ""%NODE_EXE%" index.js || PAUSE"
 CD ..
 
 :: Frontend Setup
 ECHO [3/4] Setting up Frontend...
-CD client
+CD client || (
+    ECHO [ERROR] Could not find 'client' directory.
+    PAUSE
+    EXIT /B
+)
+
 IF NOT EXIST "node_modules" (
-    ECHO Installing frontend dependencies (this may take a minute)...
-    call npm install
+    ECHO Installing frontend dependencies...
+    call "%NPM_CMD%" install
     IF %ERRORLEVEL% NEQ 0 (
         ECHO [ERROR] Failed to install frontend dependencies.
         PAUSE
@@ -67,6 +94,6 @@ ECHO.
 ECHO NOTE: Keep the "Internship Scraper Backend" window OPEN.
 ECHO If the browser doesn't open, go to: http://localhost:5173
 ECHO.
-call npm run dev
+call "%NPM_CMD%" run dev
 
 PAUSE

@@ -4,7 +4,11 @@
   --text-primary: #ffffff;
   --text-secondary: #c5c6c7;
   --accent: #66fcf1;
+  /* Reverted to Cyan */
   --accent-hover: #45a29e;
+  /* Reverted to Teal */
+  --contact-accent: #ff69b4;
+  /* Hot Pink for Contact Only */
   --font-family: 'Outfit', sans-serif;
   --card-border: 1px solid rgba(255, 255, 255, 0.1);
   --glow: 0 0 20px rgba(102, 252, 241, 0.3);
@@ -18,7 +22,7 @@ body {
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   background-image: radial-gradient(circle at 15% 50%, rgba(102, 252, 241, 0.08), transparent 25%),
-                    radial-gradient(circle at 85% 30%, rgba(69, 162, 158, 0.08), transparent 25%);
+    radial-gradient(circle at 85% 30%, rgba(69, 162, 158, 0.08), transparent 25%);
 }
 
 #root {
@@ -45,6 +49,7 @@ body {
   letter-spacing: -1px;
   background: linear-gradient(135deg, #fff 0%, #c5c6c7 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
@@ -199,15 +204,29 @@ body {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 768px) {
-  .hero h1 { font-size: 2.5rem; }
-  .grid { grid-template-columns: 1fr; }
+  .hero h1 {
+    font-size: 2.5rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
 }
